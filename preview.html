@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Sat Nam Timer — Preview</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #080808; --bg2: #111111; --bg3: #1a1a1a;
+      --text: #ffffff; --text-muted: #666666;
+      --border: rgba(255,255,255,0.1);
+      --danger: #ff4444; --success: #aaaaaa;
+      --radius: 12px; --radius-sm: 8px;
+    }
+    html, body { background: #000; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; color: var(--text); }
+
+    .demo-wrap {
+      display: flex; align-items: flex-start; justify-content: center;
+      gap: 28px; padding: 32px 20px; flex-wrap: wrap; min-height: 100%;
+    }
+    .phone-label {
+      color: #444; font-size: 0.7rem; text-align: center;
+      margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; font-weight: 600;
+    }
+    .phone {
+      width: 340px; height: 680px;
+      background: var(--bg); border-radius: 24px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.8);
+      display: flex; flex-direction: column; position: relative;
+    }
+
+    .header {
+      background: var(--bg2); border-bottom: 1px solid var(--border);
+      padding: 14px 16px; display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+    }
+    .header-title { flex: 1; font-size: 0.9rem; font-weight: 400; color: var(--text); letter-spacing: 3px; text-transform: uppercase; }
+    .btn-icon { background: none; border: none; color: var(--text-muted); padding: 8px; font-size: 1rem; line-height: 1; cursor: pointer; }
+
+    .content { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+    .btn { display:inline-flex; align-items:center; justify-content:center; padding:14px 24px; border-radius:var(--radius); border:none; font-size:0.9rem; font-weight:500; cursor:pointer; width:100%; font-family:inherit; letter-spacing:1px; }
+    .btn-white { background: #fff; color: #000; }
+    .btn-outline { background:transparent; border:1px solid var(--border); color:var(--text-muted); }
+    .btn-danger { background:transparent; border:1px solid rgba(255,68,68,.3); color:var(--danger); }
+    .btn-sm { padding:8px 14px; font-size:0.8rem; border-radius:var(--radius-sm); width:auto; }
+
+    .scale-buttons { display:flex; gap:6px; }
+    .scale-btn { flex:1; padding:9px 4px; border-radius:var(--radius-sm); border:1px solid var(--border); background:transparent; color:var(--text-muted); font-size:0.78rem; font-weight:600; cursor:pointer; font-family:inherit; letter-spacing:0.5px; }
+    .scale-btn.active { border-color:#fff; color:#fff; }
+
+    .class-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:16px; display:flex; align-items:center; gap:12px; }
+    .class-card-info { flex:1; min-width:0; }
+    .class-card-name { font-weight:400; font-size:0.95rem; margin-bottom:4px; letter-spacing:0.5px; }
+    .class-card-meta { font-size:0.75rem; color:var(--text-muted); display:flex; gap:12px; }
+    .class-card-actions { display:flex; gap:8px; flex-shrink:0; }
+
+    .card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:16px; }
+    .card-title { font-size:0.7rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:12px; }
+    .class-name-input { font-size:1.2rem; font-weight:300; color:#fff; background:transparent; border:none; border-bottom:1px solid rgba(255,255,255,0.2); padding:6px 0; width:100%; outline:none; font-family:inherit; letter-spacing:1px; }
+
+    .total-time-section { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:16px; }
+    .total-time-label { font-size:0.7rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:4px; }
+    .total-time-value { font-size:2.5rem; font-weight:200; color:#fff; margin-bottom:14px; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+
+    .interval-item { border-bottom:1px solid var(--border); padding:12px 0; }
+    .interval-item:last-of-type { border-bottom:none; }
+    .interval-header { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+    .interval-number { font-size:0.7rem; color:var(--text-muted); width:16px; flex-shrink:0; }
+    .interval-name { font-weight:400; font-size:0.9rem; flex:1; }
+    .duration-badge { font-size:0.8rem; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+    .interval-desc { font-size:0.75rem; color:var(--text-muted); padding-left:26px; line-height:1.4; }
+    .editor-actions { padding:12px 16px 20px; display:flex; gap:10px; border-top:1px solid var(--border); background:var(--bg); }
+
+    .timer-screen { height:100%; display:flex; flex-direction:column; overflow:hidden; }
+    .timer-class-name { font-size:0.85rem; font-weight:400; letter-spacing:2px; text-transform:uppercase; }
+    .timer-total { font-size:0.72rem; color:var(--text-muted); letter-spacing:1px; margin-top:2px; }
+    .timer-main { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px 20px; }
+    .timer-interval-name { font-size:1rem; font-weight:300; text-align:center; margin-bottom:6px; letter-spacing:2px; text-transform:uppercase; }
+    .timer-interval-counter { font-size:0.75rem; color:var(--text-muted); font-weight:400; }
+    .timer-interval-desc { font-size:0.82rem; color:var(--text-muted); text-align:center; margin-bottom:28px; max-width:260px; line-height:1.5; }
+    .timer-countdown { font-size:5rem; font-weight:100; color:#fff; font-variant-numeric:tabular-nums; letter-spacing:-2px; line-height:1; margin-bottom:24px; }
+    .timer-countdown.warning { color:#fff; animation:warnPulse 1.2s ease-in-out infinite; }
+    @keyframes warnPulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    .timer-progress-bar { width:100%; max-width:280px; height:1px; background:rgba(255,255,255,0.1); margin-bottom:24px; }
+    .timer-progress-fill { height:100%; background:#fff; }
+    .timer-next { font-size:0.78rem; color:var(--text-muted); text-align:center; letter-spacing:0.5px; }
+    .timer-next span { color:#fff; }
+
+    .timer-intervals-list { flex-shrink:0; padding:0 16px 8px; }
+    .timer-interval-row { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.78rem; }
+    .timer-interval-row.done { color:var(--text-muted); opacity:.35; }
+    .timer-interval-row.current { color:#fff; }
+    .timer-interval-row.upcoming { color:var(--text-muted); }
+    .interval-dot { width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,0.1); flex-shrink:0; }
+    .timer-interval-row.current .interval-dot { background:#fff; }
+    .timer-interval-row.done .interval-dot { background:rgba(255,255,255,0.2); }
+    .timer-controls { flex-shrink:0; padding:10px 16px 24px; display:flex; flex-direction:column; gap:10px; }
+    .timer-control-row { display:flex; gap:8px; }
+
+    .auth-screen { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:48px 24px; background:var(--bg); }
+    .auth-brand { font-size:1.8rem; font-weight:200; color:#fff; letter-spacing:10px; margin-bottom:6px; text-transform:uppercase; }
+    .auth-tagline { color:var(--text-muted); margin-bottom:52px; font-size:0.7rem; letter-spacing:3px; text-transform:uppercase; }
+    .auth-form { width:100%; max-width:320px; display:flex; flex-direction:column; gap:16px; }
+    .input-group { display:flex; flex-direction:column; gap:6px; }
+    .input-label { font-size:0.7rem; color:var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:1.5px; }
+    .input { background:transparent; border:none; border-bottom:1px solid var(--border); padding:12px 0; color:#fff; font-size:0.95rem; outline:none; font-family:inherit; }
+    .input::placeholder { color:var(--text-muted); }
+
+    .finished-body { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px; }
+    .finished-title { font-size:1.8rem; font-weight:200; color:#fff; letter-spacing:10px; text-transform:uppercase; }
+    .finished-subtitle { color:var(--text-muted); font-size:0.8rem; letter-spacing:2px; text-transform:uppercase; }
+  </style>
+</head>
+<body>
+<div class="demo-wrap">
+
+  <!-- PANTALLA 1: Login -->
+  <div>
+    <div class="phone-label">Login</div>
+    <div class="phone">
+      <div class="auth-screen">
+        <div class="auth-brand">Sat Nam</div>
+        <div class="auth-tagline">Kundalini Yoga Timer</div>
+        <form class="auth-form" onsubmit="return false">
+          <div class="input-group">
+            <label class="input-label">Email</label>
+            <input class="input" type="email" placeholder="tu@email.com" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">Contraseña</label>
+            <input class="input" type="password" placeholder="••••••" />
+          </div>
+          <button class="btn btn-white" style="margin-top:8px">Entrar</button>
+          <div style="text-align:center;color:var(--text-muted);font-size:0.78rem;letter-spacing:1px">
+            ¿No tenés cuenta? <span style="color:#fff;cursor:pointer">Registrate</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA 2: Lista de clases -->
+  <div>
+    <div class="phone-label">Mis Clases</div>
+    <div class="phone">
+      <div class="header">
+        <span class="header-title">Sat Nam Timer</span>
+        <span class="btn-icon">＋</span>
+        <span class="btn-icon">⏏</span>
+      </div>
+      <div class="content">
+        <div class="class-card">
+          <div class="class-card-info">
+            <div class="class-card-name">Meditación matutina</div>
+            <div class="class-card-meta"><span>4 intervalos</span><span>47:00</span></div>
+          </div>
+          <div class="class-card-actions">
+            <button class="btn btn-white btn-sm">▶</button>
+            <button class="btn btn-danger btn-sm">✕</button>
+          </div>
+        </div>
+        <div class="class-card">
+          <div class="class-card-info">
+            <div class="class-card-name">Kriya para la energía</div>
+            <div class="class-card-meta"><span>6 intervalos</span><span>62:00</span></div>
+          </div>
+          <div class="class-card-actions">
+            <button class="btn btn-white btn-sm">▶</button>
+            <button class="btn btn-danger btn-sm">✕</button>
+          </div>
+        </div>
+        <div class="class-card">
+          <div class="class-card-info">
+            <div class="class-card-name">Sadhana completo</div>
+            <div class="class-card-meta"><span>8 intervalos</span><span>2:30:00</span></div>
+          </div>
+          <div class="class-card-actions">
+            <button class="btn btn-white btn-sm">▶</button>
+            <button class="btn btn-danger btn-sm">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA 3: Editor -->
+  <div>
+    <div class="phone-label">Editar Clase</div>
+    <div class="phone" style="position:relative">
+      <div class="header">
+        <span class="btn-icon">←</span>
+        <span class="header-title">Editar clase</span>
+      </div>
+      <div class="content" style="padding-bottom:80px">
+        <div class="card">
+          <div class="card-title">Nombre</div>
+          <input class="class-name-input" value="Meditación matutina" />
+        </div>
+        <div class="total-time-section">
+          <div class="total-time-label">Tiempo total</div>
+          <div class="total-time-value">47:00</div>
+          <div class="scale-buttons">
+            <button class="scale-btn">40%</button>
+            <button class="scale-btn">60%</button>
+            <button class="scale-btn">80%</button>
+            <button class="scale-btn active">100%</button>
+            <button class="scale-btn">120%</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Intervalos</div>
+          <div class="interval-item">
+            <div class="interval-header">
+              <span class="interval-number">1</span>
+              <span class="interval-name">Pranayama inicial</span>
+              <span class="duration-badge">11:00</span>
+            </div>
+            <div class="interval-desc">Respiración larga y profunda.</div>
+          </div>
+          <div class="interval-item">
+            <div class="interval-header">
+              <span class="interval-number">2</span>
+              <span class="interval-name">Kriya principal</span>
+              <span class="duration-badge">18:00</span>
+            </div>
+            <div class="interval-desc">Serie de movimientos con mantra Sat Nam.</div>
+          </div>
+          <div class="interval-item">
+            <div class="interval-header">
+              <span class="interval-number">3</span>
+              <span class="interval-name">Relajación profunda</span>
+              <span class="duration-badge">11:00</span>
+            </div>
+          </div>
+          <div class="interval-item">
+            <div class="interval-header">
+              <span class="interval-number">4</span>
+              <span class="interval-name">Meditación final</span>
+              <span class="duration-badge">07:00</span>
+            </div>
+          </div>
+          <button class="btn btn-outline" style="margin-top:12px;font-size:0.8rem;letter-spacing:1px">+ Agregar intervalo</button>
+        </div>
+      </div>
+      <div class="editor-actions" style="position:absolute;bottom:0;left:0;right:0">
+        <button class="btn btn-outline">Guardar</button>
+        <button class="btn btn-white">▶ Iniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA 4: Timer corriendo -->
+  <div>
+    <div class="phone-label">Timer — Corriendo</div>
+    <div class="phone">
+      <div class="timer-screen">
+        <div class="header">
+          <span class="btn-icon">←</span>
+          <div style="flex:1">
+            <div class="timer-class-name">Meditación matutina</div>
+            <div class="timer-total">Restante total — 36:12</div>
+          </div>
+        </div>
+        <div class="timer-main">
+          <div class="timer-interval-name">
+            Kriya principal
+            <span class="timer-interval-counter"> 2/4</span>
+          </div>
+          <div class="timer-interval-desc">Serie de movimientos con mantra Sat Nam.</div>
+          <div class="timer-countdown">09:47</div>
+          <div class="timer-progress-bar">
+            <div class="timer-progress-fill" style="width:46%"></div>
+          </div>
+          <div class="timer-next">Siguiente — <span>Relajación profunda</span> · 11:00</div>
+        </div>
+        <div class="timer-intervals-list">
+          <div class="timer-interval-row done"><div class="interval-dot"></div><span style="flex:1">Pranayama inicial</span><span>11:00</span></div>
+          <div class="timer-interval-row current"><div class="interval-dot"></div><span style="flex:1">Kriya principal</span><span>09:47</span></div>
+          <div class="timer-interval-row upcoming"><div class="interval-dot"></div><span style="flex:1">Relajación profunda</span><span>11:00</span></div>
+          <div class="timer-interval-row upcoming"><div class="interval-dot"></div><span style="flex:1">Meditación final</span><span>07:00</span></div>
+        </div>
+        <div class="timer-controls">
+          <div class="scale-buttons">
+            <button class="scale-btn">40%</button>
+            <button class="scale-btn">60%</button>
+            <button class="scale-btn">80%</button>
+            <button class="scale-btn active">100%</button>
+            <button class="scale-btn">120%</button>
+          </div>
+          <div class="timer-control-row">
+            <button class="btn btn-outline" style="flex:1">⏸ Pausar</button>
+            <button class="btn btn-danger btn-sm" style="flex:0.5;padding:14px 8px">■ Detener</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA 5: Aviso + Finalizado -->
+  <div style="display:flex;flex-direction:column;gap:24px">
+    <div>
+      <div class="phone-label">Aviso 30s</div>
+      <div class="phone" style="height:320px">
+        <div class="timer-screen">
+          <div class="header">
+            <span class="btn-icon">←</span>
+            <div style="flex:1">
+              <div class="timer-class-name">Meditación matutina</div>
+              <div class="timer-total">Restante total — 00:28</div>
+            </div>
+          </div>
+          <div class="timer-main">
+            <div class="timer-interval-name">Meditación final <span class="timer-interval-counter">4/4</span></div>
+            <div class="timer-countdown warning">00:28</div>
+            <div class="timer-progress-bar" style="max-width:220px">
+              <div class="timer-progress-fill" style="width:93%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="phone-label">Finalizado</div>
+      <div class="phone" style="height:300px">
+        <div style="height:100%;display:flex;flex-direction:column">
+          <div class="header">
+            <span class="btn-icon">←</span>
+            <span class="header-title">Completada</span>
+          </div>
+          <div class="finished-body">
+            <div class="finished-title">Sat Nam</div>
+            <div class="finished-subtitle">Meditación matutina</div>
+            <button class="btn btn-white" style="max-width:180px;margin-top:8px">Volver</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
